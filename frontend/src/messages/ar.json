@@ -1,0 +1,29 @@
+{
+  "nav": {
+    "home": "الرئيسية",
+    "about": "من نحن",
+    "rooms": "الإقامة",
+    "services": "الخدمات",
+    "gallery": "معرض الصور",
+    "blog": "الفعاليات",
+    "contact": "اتصل بنا",
+    "reserve": "احجز"
+  },
+  "home": {
+    "stars": "أربع نجوم",
+    "readMore": "اقرأ المزيد",
+    "roomsTitle": "غرفنا وأجنحتنا",
+    "wellnessTitle": "الترفيه والاستجمام",
+    "eventsTitle": "المناسبات",
+    "galleryTitle": "معرض الصور",
+    "reviewsTitle": "آراء عملائنا",
+    "locationTitle": "موقعنا"
+  },
+  "common": {
+    "loading": "جار التحميل...",
+    "seeMore": "عرض المزيد",
+    "priceOnRequest": "السعر عند الطلب",
+    "perNight": "لليلة",
+    "currency": "دج"
+  }
+}

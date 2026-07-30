@@ -1,0 +1,9 @@
+/* Design tokens. Fill in with the palette taken from the current site. */
+@theme {
+  --color-sand-50: #faf7f2;
+  --color-gold-500: #b8975a;
+  --color-ink-900: #1a1a1a;
+
+  --font-display: 'Montserrat', system-ui, sans-serif;
+  --font-body: 'Montserrat', system-ui, sans-serif;
+}

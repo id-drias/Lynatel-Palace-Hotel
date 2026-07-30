@@ -1,0 +1,29 @@
+{
+  "nav": {
+    "home": "Accueil",
+    "about": "Présentation",
+    "rooms": "Hébergement",
+    "services": "Services",
+    "gallery": "Galerie",
+    "blog": "Événements",
+    "contact": "Contact",
+    "reserve": "Réserver"
+  },
+  "home": {
+    "stars": "Quatre étoiles",
+    "readMore": "Lire la suite",
+    "roomsTitle": "Nos chambres et suites",
+    "wellnessTitle": "Loisirs et bien-être",
+    "eventsTitle": "Événementiel",
+    "galleryTitle": "Galerie",
+    "reviewsTitle": "L'expérience de nos clients",
+    "locationTitle": "Notre emplacement"
+  },
+  "common": {
+    "loading": "Chargement...",
+    "seeMore": "Voir plus",
+    "priceOnRequest": "Prix sur demande",
+    "perNight": "par nuit",
+    "currency": "DZD"
+  }
+}

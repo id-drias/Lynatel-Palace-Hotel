@@ -1,4 +1,7 @@
 export default function Loading() {
-  // TODO: skeleton matching the page shell.
-  return null;
+  return (
+    <div className="flex min-h-screen items-center justify-center bg-sand-50">
+      <span className="h-px w-24 animate-pulse bg-gold-500" />
+    </div>
+  );
 }

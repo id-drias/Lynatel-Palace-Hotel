@@ -1,4 +1,11 @@
+import { ContactBlock } from '@/components/layout/ContactBlock';
+import { SocialLinks } from '@/components/layout/SocialLinks';
+
 export function ContactInfo() {
-  // TODO: address, phones, opening hours
-  return null;
+  return (
+    <div>
+      <ContactBlock />
+      <SocialLinks className="mt-10" />
+    </div>
+  );
 }

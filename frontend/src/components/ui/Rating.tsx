@@ -7,10 +7,19 @@ type Props = {
   className?: string;
 };
 
-/** Gold stars. Decorative — the accessible value lives in the label. */
+/**
+ * Gold stars. With a `label` the group is announced as one image; without one
+ * it is purely decorative and hidden, so callers that already render the rating
+ * as visible text don't have it read out twice.
+ */
 export function Rating({ value, max = 5, label, className }: Props) {
   return (
-    <span className={cn('inline-flex items-center gap-1.5', className)} aria-label={label}>
+    <span
+      className={cn('inline-flex items-center gap-1.5', className)}
+      role={label ? 'img' : undefined}
+      aria-label={label}
+      aria-hidden={label ? undefined : true}
+    >
       {Array.from({ length: max }, (_, index) => (
         <svg
           key={index}

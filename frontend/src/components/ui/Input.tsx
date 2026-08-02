@@ -9,7 +9,7 @@ type Props = {
 export function Input({ label, name, error, className, ...rest }: Props) {
   return (
     <label className={cn('block', className)}>
-      <span className="block text-[0.625rem] uppercase tracking-[0.22em] text-ink-400">
+      <span className="block text-[0.625rem] uppercase tracking-[0.22em] text-ink-500">
         {label}
       </span>
       <input
@@ -17,7 +17,7 @@ export function Input({ label, name, error, className, ...rest }: Props) {
         aria-invalid={error ? true : undefined}
         className={cn(
           'mt-2 w-full border-b bg-transparent py-3 text-ink-900 outline-none transition-colors duration-500',
-          'placeholder:text-ink-400/60 focus:border-gold-500',
+          'placeholder:text-ink-450 focus:border-gold-500',
           error ? 'border-red-700/60' : 'border-ink-800/20',
         )}
         {...rest}

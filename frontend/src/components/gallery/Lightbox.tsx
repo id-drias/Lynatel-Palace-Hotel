@@ -20,10 +20,12 @@ export function Lightbox({ images, index, onClose, onNavigate }: Props) {
   const next = () => onNavigate((index + 1) % images.length);
 
   useEffect(() => {
+    const rtl = document.documentElement.dir === 'rtl';
     const onKey = (event: KeyboardEvent) => {
       if (event.key === 'Escape') onClose();
-      if (event.key === 'ArrowRight') next();
-      if (event.key === 'ArrowLeft') previous();
+      // In RTL the gallery advances leftwards, so the arrow keys swap with it.
+      if (event.key === 'ArrowRight') (rtl ? previous : next)();
+      if (event.key === 'ArrowLeft') (rtl ? next : previous)();
     };
     window.addEventListener('keydown', onKey);
     const previousOverflow = document.body.style.overflow;
@@ -44,16 +46,20 @@ export function Lightbox({ images, index, onClose, onNavigate }: Props) {
         type="button"
         onClick={onClose}
         aria-label={t('close')}
-        className="absolute right-6 top-6 text-4xl leading-none font-extralight text-white/70 transition-colors hover:text-white"
+        className="absolute end-6 top-6 flex h-11 w-11 cursor-pointer items-center justify-center text-4xl leading-none font-extralight text-white/70 transition-colors hover:text-white"
       >
         &times;
       </button>
 
+      {/* Logical start/end keeps "previous" on the leading edge in both
+          directions. The chevrons need no rtl: rotation — U+2039/U+203A are
+          bidi-mirrored glyphs, so the browser already flips them under RTL;
+          rotating as well would turn them back inwards. */}
       <button
         type="button"
         onClick={previous}
         aria-label={t('previous')}
-        className="absolute left-4 z-10 flex h-12 w-12 items-center justify-center text-3xl text-white/60 transition-colors hover:text-gold-300 sm:left-10"
+        className="absolute start-4 z-10 flex h-12 w-12 cursor-pointer items-center justify-center text-3xl text-white/60 transition-colors hover:text-gold-300 sm:start-10"
       >
         &#8249;
       </button>
@@ -73,7 +79,7 @@ export function Lightbox({ images, index, onClose, onNavigate }: Props) {
         type="button"
         onClick={next}
         aria-label={t('next')}
-        className="absolute right-4 z-10 flex h-12 w-12 items-center justify-center text-3xl text-white/60 transition-colors hover:text-gold-300 sm:right-10"
+        className="absolute end-4 z-10 flex h-12 w-12 cursor-pointer items-center justify-center text-3xl text-white/60 transition-colors hover:text-gold-300 sm:end-10"
       >
         &#8250;
       </button>

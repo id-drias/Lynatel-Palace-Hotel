@@ -5,6 +5,7 @@ import Image from 'next/image';
 import { useTranslations } from 'next-intl';
 
 import { hotel, img } from '@/content/hotel';
+import { youtubeEmbedId } from '@/lib/utils/youtube';
 
 /**
  * Facade pattern: the YouTube iframe only loads once the visitor asks for it,
@@ -13,7 +14,8 @@ import { hotel, img } from '@/content/hotel';
 export function VideoTour() {
   const t = useTranslations('home');
   const [playing, setPlaying] = useState(false);
-  const videoId = hotel.media.tourVideoId;
+  const videoId = youtubeEmbedId(hotel.media.tourVideoUrl);
+  if (!videoId) return null;
 
   return (
     <section className="bg-ink-950 py-[var(--spacing-section)]">

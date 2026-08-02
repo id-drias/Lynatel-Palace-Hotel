@@ -4,6 +4,8 @@ export type Service = {
   slug: string;
   category: ServiceCategory;
   name: string;
+  /** Short eyebrow label above the name, e.g. "Restaurant central". */
+  kicker: string;
   description: string;
   imageUrl: string | null;
   videoUrl: string | null;

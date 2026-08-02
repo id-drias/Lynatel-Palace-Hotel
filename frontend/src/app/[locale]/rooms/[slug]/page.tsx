@@ -97,7 +97,7 @@ export default async function RoomDetailPage({
         </Container>
       </section>
 
-      {room.videoId ? (
+      {room.videoUrl ? (
         <section className="bg-ink-950 py-[var(--spacing-section)]">
           <Container size="wide">
             <p className="eyebrow text-center">{t('video')}</p>
@@ -105,7 +105,7 @@ export default async function RoomDetailPage({
               {room.name[l]}
             </h2>
             <div className="mt-14">
-              <RoomVideo videoId={room.videoId} title={room.name[l]} />
+              <RoomVideo videoUrl={room.videoUrl} title={room.name[l]} />
             </div>
           </Container>
         </section>

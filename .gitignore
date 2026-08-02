@@ -3,3 +3,10 @@ Thumbs.db
 .idea/
 .vscode/
 *.log
+
+# graphify knowledge-graph output — regenerate with `graphify .`
+graphify-out/
+
+# Full-resolution originals exported for print/design use. The web-sized
+# copies the site actually renders live in frontend/public/images/.
+mainpagephotos/

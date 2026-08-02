@@ -10,7 +10,8 @@ export type RoomContent = {
   maxAdults: number;
   specifications: Localized[];
   images: string[];
-  videoId?: string;
+  /** Full URL, mirroring Django's `Room.video_url`. */
+  videoUrl?: string;
 };
 
 export const rooms: RoomContent[] = [
@@ -40,7 +41,7 @@ export const rooms: RoomContent[] = [
       '/images/rooms/chambre-standard-3.jpg',
       '/images/rooms/chambre-standard-4.jpg',
     ],
-    videoId: 'WmQBgkZrgCo',
+    videoUrl: 'https://youtu.be/WmQBgkZrgCo',
   },
   {
     slug: 'suite-junior',

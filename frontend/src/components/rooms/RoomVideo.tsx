@@ -4,9 +4,14 @@ import { useState } from 'react';
 import Image from 'next/image';
 import { useTranslations } from 'next-intl';
 
-export function RoomVideo({ videoId, title }: { videoId: string; title: string }) {
+import { youtubeEmbedId } from '@/lib/utils/youtube';
+
+export function RoomVideo({ videoUrl, title }: { videoUrl: string; title: string }) {
   const t = useTranslations('home');
   const [playing, setPlaying] = useState(false);
+
+  const videoId = youtubeEmbedId(videoUrl);
+  if (!videoId) return null;
 
   return (
     <div className="relative aspect-video w-full overflow-hidden bg-ink-900">

@@ -97,7 +97,7 @@ export const hotel = {
       '/images/hotel/hotel-2.jpg',
       '/images/hotel/hotel-3.jpg',
     ],
-    tourVideoId: 'XiA8qGZAn6E',
+    tourVideoUrl: 'https://youtu.be/XiA8qGZAn6E',
   },
 } as const;
 

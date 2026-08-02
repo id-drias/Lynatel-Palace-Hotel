@@ -220,6 +220,26 @@ docker compose up --build
 
 API docs: http://127.0.0.1:8000/api/docs · Site: http://localhost:3000/fr
 
+### End-to-end tests
+
+`frontend/e2e/` holds a Playwright suite covering the mobile navigation's
+accessibility contract — `inert` on the closed panel, the focus trap, focus
+restoration, and 44px touch targets — run against an iPhone 13 profile in both
+locales. These only reproduce below the `lg` breakpoint: at desktop widths the
+panel is `display: none` and every focus assertion passes vacuously.
+
+The device profile runs on WebKit, which must be downloaded once:
+
+```bash
+cd frontend && npx playwright install webkit
+```
+
+```bash
+cd frontend && npm run test:e2e        # npm run test:e2e:ui for the inspector
+```
+
+The suite starts a dev server itself, or reuses one already on port 3000.
+
 ---
 
 ## Status

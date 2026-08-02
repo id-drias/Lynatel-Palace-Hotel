@@ -7,3 +7,9 @@ build/
 next-env.d.ts
 .DS_Store
 *.tsbuildinfo
+
+# Playwright run artifacts (the specs themselves are tracked).
+/test-results/
+/playwright-report/
+/blob-report/
+/playwright/.cache/

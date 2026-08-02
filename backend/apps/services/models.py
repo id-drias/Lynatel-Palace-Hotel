@@ -31,6 +31,12 @@ class Service(PublishableModel):
 class ServiceTranslation(TranslationModel):
     service = models.ForeignKey(Service, related_name="translations", on_delete=models.CASCADE)
     name = models.CharField(max_length=150)
+    kicker = models.CharField(
+        _("kicker"),
+        max_length=120,
+        blank=True,
+        help_text=_("Short eyebrow label shown above the name, e.g. 'Restaurant central'."),
+    )
     description = models.TextField(blank=True)
 
     class Meta:

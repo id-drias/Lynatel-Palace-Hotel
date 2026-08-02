@@ -12,7 +12,8 @@ export function Logo({ tone = 'dark', className }: Props) {
     >
       <span
         className={cn(
-          'font-display text-2xl tracking-[0.18em] transition-colors duration-500',
+          /* Latin wordmark: keep its tracking even on Arabic pages. */
+          'font-display keep-tracking text-2xl tracking-[0.18em] transition-colors duration-500',
           tone === 'light' ? 'text-white' : 'text-ink-900',
         )}
       >
@@ -20,7 +21,7 @@ export function Logo({ tone = 'dark', className }: Props) {
       </span>
       <span
         className={cn(
-          'mt-1 text-[0.5625rem] tracking-[0.5em] transition-colors duration-500',
+          'keep-tracking mt-1 text-[0.5625rem] tracking-[0.5em] transition-colors duration-500',
           tone === 'light' ? 'text-gold-300' : 'text-gold-600',
         )}
       >

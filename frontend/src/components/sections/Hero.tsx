@@ -25,11 +25,8 @@ export function Hero() {
 
       <div className="relative z-10 mx-auto max-w-3xl px-6 pt-24 text-center">
         <div className="animate-fade-up flex flex-col items-center">
-          <Rating
-            value={hotel.stars}
-            label={t('heroStars')}
-            className="mb-6"
-          />
+          {/* Decorative: the same wording is rendered as visible text below. */}
+          <Rating value={hotel.stars} className="mb-6" />
           <p className="text-[0.6875rem] uppercase tracking-[0.35em] text-gold-300">
             {t('heroStars')}
           </p>

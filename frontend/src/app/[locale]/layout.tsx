@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { Cormorant_Garamond, Jost } from 'next/font/google';
+import { Amiri, Cormorant_Garamond, IBM_Plex_Sans_Arabic, Jost } from 'next/font/google';
 import { notFound } from 'next/navigation';
 import { NextIntlClientProvider } from 'next-intl';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
@@ -23,6 +23,32 @@ const jost = Jost({
   variable: '--font-jost',
   display: 'swap',
 });
+
+/**
+ * Cormorant and Jost carry no Arabic glyphs, so the `ar` locale needs its own
+ * pair: Amiri is a naskh face with the same editorial weight as Cormorant, and
+ * IBM Plex Sans Arabic answers Jost for body copy. Only the pair belonging to
+ * the active locale is attached to <html>, so a French visitor never downloads
+ * the Arabic faces and vice versa.
+ */
+const amiri = Amiri({
+  subsets: ['arabic'],
+  weight: ['400', '700'],
+  variable: '--font-amiri',
+  display: 'swap',
+});
+
+const plexArabic = IBM_Plex_Sans_Arabic({
+  subsets: ['arabic'],
+  weight: ['200', '300', '400', '500'],
+  variable: '--font-plex-arabic',
+  display: 'swap',
+});
+
+const fontsByLocale: Record<Locale, string> = {
+  fr: `${cormorant.variable} ${jost.variable}`,
+  ar: `${amiri.variable} ${plexArabic.variable}`,
+};
 
 export function generateStaticParams() {
   return locales.map((locale) => ({ locale }));
@@ -66,11 +92,7 @@ export default async function LocaleLayout({ children, params }: Props) {
   setRequestLocale(locale);
 
   return (
-    <html
-      lang={locale}
-      dir={getDirection(locale as Locale)}
-      className={`${cormorant.variable} ${jost.variable}`}
-    >
+    <html lang={locale} dir={getDirection(locale)} className={fontsByLocale[locale]}>
       <body>
         <NextIntlClientProvider>
           <Header />

@@ -9,7 +9,7 @@ type Props = {
 export function Select({ label, name, options, className, ...rest }: Props) {
   return (
     <label className={cn('block', className)}>
-      <span className="block text-[0.625rem] uppercase tracking-[0.22em] text-ink-400">
+      <span className="block text-[0.625rem] uppercase tracking-[0.22em] text-ink-500">
         {label}
       </span>
       <select

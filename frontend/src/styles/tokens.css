@@ -10,6 +10,9 @@
   --color-ink-800: #1f1b15;
   --color-ink-700: #2e2820;
   --color-ink-500: #5a5145;
+  /* Lightest ink that still clears 4.5:1 on sand-50 (4.79:1) — for placeholders
+     and hints, which need contrast even though they read as secondary. */
+  --color-ink-450: #776d60;
   --color-ink-400: #8a8073;
 
   /* Sand — light surfaces */
@@ -23,6 +26,9 @@
   --color-gold-400: #d0b27c;
   --color-gold-500: #bd9a5c;
   --color-gold-600: #9d7f44;
+  /* gold-600 is only 3.57:1 on sand — fine for rules and large type, short of
+     AA for the small uppercase labels. gold-700 carries those at 5.07:1. */
+  --color-gold-700: #806736;
 
   /* Typography */
   --font-display: var(--font-cormorant), 'Cormorant Garamond', Georgia, serif;

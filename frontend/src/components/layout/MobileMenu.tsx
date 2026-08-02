@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
 
 import { LanguageSwitcher } from './LanguageSwitcher';
@@ -13,33 +13,72 @@ export function MobileMenu({ tone = 'dark' }: { tone?: 'dark' | 'light' }) {
   const t = useTranslations('nav');
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
+  const panelRef = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
 
   // Close on route change.
   useEffect(() => setOpen(false), [pathname]);
 
-  // Lock the page behind the overlay and allow Escape to dismiss.
+  // Lock the page behind the overlay, move focus into it, keep Tab inside it,
+  // and hand focus back to the trigger on the way out.
   useEffect(() => {
     if (!open) return;
-    const previous = document.body.style.overflow;
+
+    const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
+    // Captured now: by the time cleanup runs the ref may point elsewhere.
+    const trigger = triggerRef.current;
+
+    const focusables = () =>
+      Array.from(
+        panelRef.current?.querySelectorAll<HTMLElement>(
+          'a[href], button:not([disabled]), select, [tabindex]:not([tabindex="-1"])',
+        ) ?? [],
+      );
+
+    focusables()[0]?.focus();
+
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setOpen(false);
+      if (event.key === 'Escape') {
+        setOpen(false);
+        return;
+      }
+      if (event.key !== 'Tab') return;
+
+      const items = focusables();
+      if (items.length === 0) return;
+
+      // Drive every Tab ourselves rather than only wrapping at the two ends.
+      // Safari omits links from the native tab order unless full keyboard
+      // access is on, so an ends-only trap lets focus escape on the first Tab
+      // there; moving focus explicitly behaves the same in every engine.
+      event.preventDefault();
+
+      const current = items.indexOf(document.activeElement as HTMLElement);
+      const step = event.shiftKey ? -1 : 1;
+      const next = current === -1 ? 0 : (current + step + items.length) % items.length;
+
+      items[next]?.focus();
     };
+
     window.addEventListener('keydown', onKey);
     return () => {
-      document.body.style.overflow = previous;
+      document.body.style.overflow = previousOverflow;
       window.removeEventListener('keydown', onKey);
+      trigger?.focus();
     };
   }, [open]);
 
   return (
     <>
       <button
+        ref={triggerRef}
         type="button"
         onClick={() => setOpen(true)}
         aria-label={t('openMenu')}
         aria-expanded={open}
-        className="flex h-10 w-10 flex-col items-center justify-center gap-1.5 lg:hidden"
+        aria-controls="mobile-menu"
+        className="flex h-11 w-11 cursor-pointer flex-col items-center justify-center gap-1.5 lg:hidden"
       >
         <span
           className={cn('h-px w-6 transition-colors', tone === 'light' ? 'bg-white' : 'bg-ink-900')}
@@ -50,21 +89,32 @@ export function MobileMenu({ tone = 'dark' }: { tone?: 'dark' | 'light' }) {
       </button>
 
       <div
+        id="mobile-menu"
+        ref={panelRef}
+        /* `inert` is what actually takes the closed panel out of the tab order —
+           opacity/pointer-events only hide it visually and from the mouse. */
+        inert={!open}
         className={cn(
           'fixed inset-0 z-[60] bg-ink-950 transition-opacity duration-500 lg:hidden',
           open ? 'opacity-100' : 'pointer-events-none opacity-0',
         )}
         role="dialog"
         aria-modal="true"
+        aria-labelledby="mobile-menu-title"
       >
         <div className="flex h-full flex-col px-8 py-8">
           <div className="flex items-center justify-between">
-            <span className="font-display text-xl tracking-[0.18em] text-white">LYNATEL</span>
+            <span
+              id="mobile-menu-title"
+              className="font-display keep-tracking text-xl tracking-[0.18em] text-white"
+            >
+              LYNATEL
+            </span>
             <button
               type="button"
               onClick={() => setOpen(false)}
               aria-label={t('closeMenu')}
-              className="text-3xl leading-none font-extralight text-white"
+              className="-me-3 flex h-11 w-11 cursor-pointer items-center justify-center text-3xl leading-none font-extralight text-white"
             >
               &times;
             </button>

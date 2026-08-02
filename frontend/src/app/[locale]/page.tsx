@@ -1,32 +1,17 @@
 import { setRequestLocale } from 'next-intl/server';
 
-import { ArticlesPreview } from '@/components/sections/ArticlesPreview';
-import { DiningSection } from '@/components/sections/DiningSection';
-import { EventsSection } from '@/components/sections/EventsSection';
-import { GalleryPreview } from '@/components/sections/GalleryPreview';
-import { Hero } from '@/components/sections/Hero';
-import { LocationMap } from '@/components/sections/LocationMap';
-import { RoomsPreview } from '@/components/sections/RoomsPreview';
-import { VideoTour } from '@/components/sections/VideoTour';
-import { WelcomeSection } from '@/components/sections/WelcomeSection';
-import { WellnessSection } from '@/components/sections/WellnessSection';
+import { LynatelHome } from '@/components/concepts/LynatelHome';
+import { isLocale, type Locale } from '@/lib/i18n/config';
 
+/**
+ * The previous composition (Hero / WelcomeSection / RoomsPreview / VideoTour /
+ * DiningSection / WellnessSection / EventsSection / GalleryPreview /
+ * ArticlesPreview / LocationMap) is still intact under
+ * `src/components/sections/` — restoring it is a one-file revert of this page.
+ */
 export default async function HomePage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   setRequestLocale(locale);
 
-  return (
-    <>
-      <Hero />
-      <WelcomeSection />
-      <RoomsPreview />
-      <VideoTour />
-      <DiningSection />
-      <WellnessSection />
-      <EventsSection />
-      <GalleryPreview />
-      <ArticlesPreview />
-      <LocationMap />
-    </>
-  );
+  return <LynatelHome locale={(isLocale(locale) ? locale : 'fr') as Locale} />;
 }

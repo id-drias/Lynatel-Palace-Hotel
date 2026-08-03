@@ -12,6 +12,10 @@ from django.urls import include, path
 from drf_spectacular.views import SpectacularAPIView, SpectacularSwaggerView
 
 api_v1 = [
+    path("auth/", include("apps.accounts.urls")),
+    # Everything under /admin/ requires a console role. Kept in one prefix so
+    # infrastructure can guard it as a block.
+    path("admin/", include("apps.dashboard.urls")),
     path("rooms/", include("apps.rooms.urls")),
     path("gallery/", include("apps.gallery.urls")),
     path("services/", include("apps.services.urls")),

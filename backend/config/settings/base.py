@@ -4,6 +4,7 @@ Environment-specific overrides live in dev.py / prod.py / test.py.
 """
 
 import os
+from datetime import timedelta
 from pathlib import Path
 
 from django.utils.translation import gettext_lazy as _
@@ -28,6 +29,8 @@ DJANGO_APPS = [
 
 THIRD_PARTY_APPS = [
     "rest_framework",
+    "rest_framework_simplejwt",
+    "rest_framework_simplejwt.token_blacklist",
     "django_filters",
     "corsheaders",
     "drf_spectacular",
@@ -35,6 +38,7 @@ THIRD_PARTY_APPS = [
 
 LOCAL_APPS = [
     "apps.common",
+    "apps.accounts",
     "apps.rooms",
     "apps.gallery",
     "apps.services",
@@ -42,6 +46,9 @@ LOCAL_APPS = [
     "apps.reviews",
     "apps.blog",
     "apps.contact",
+    "apps.concierge",
+    "apps.audit",
+    "apps.dashboard",
 ]
 
 INSTALLED_APPS = DJANGO_APPS + THIRD_PARTY_APPS + LOCAL_APPS
@@ -128,7 +135,17 @@ MEDIA_ROOT = BASE_DIR / "media"
 # DRF & OpenAPI
 # ---------------------------------------------------------------------------
 REST_FRAMEWORK = {
-    "DEFAULT_PERMISSION_CLASSES": ["rest_framework.permissions.AllowAny"],
+    "DEFAULT_AUTHENTICATION_CLASSES": [
+        "rest_framework_simplejwt.authentication.JWTAuthentication",
+        # Session auth is kept for the Django admin and the browsable API only.
+        # It is listed second so a Bearer token always wins.
+        "rest_framework.authentication.SessionAuthentication",
+    ],
+    # Closed by default. Public endpoints opt out with an explicit
+    # `permission_classes = [AllowAny]`, which means a new endpoint is private
+    # until someone deliberately opens it — the opposite default leaks data
+    # every time a developer forgets.
+    "DEFAULT_PERMISSION_CLASSES": ["rest_framework.permissions.IsAuthenticated"],
     "DEFAULT_FILTER_BACKENDS": ["django_filters.rest_framework.DjangoFilterBackend"],
     "DEFAULT_PAGINATION_CLASS": "apps.common.pagination.DefaultPagination",
     "PAGE_SIZE": 12,
@@ -138,8 +155,38 @@ REST_FRAMEWORK = {
         "contact": "5/hour",
         "review": "3/hour",
         "reservation": "10/hour",
+        "auth": "20/hour",
     },
 }
+
+# ---------------------------------------------------------------------------
+# Authentication
+# ---------------------------------------------------------------------------
+AUTH_USER_MODEL = "accounts.User"
+
+SIMPLE_JWT = {
+    # Short access token, long refresh. A stolen access token is useless within
+    # the hour; the refresh token is the one that must be protected, which is
+    # why the login view puts it in an httpOnly cookie rather than the body.
+    "ACCESS_TOKEN_LIFETIME": timedelta(minutes=30),
+    "REFRESH_TOKEN_LIFETIME": timedelta(days=7),
+    # Rotate on every refresh and blacklist the token just used, so a replayed
+    # refresh token is detected instead of silently accepted.
+    "ROTATE_REFRESH_TOKENS": True,
+    "BLACKLIST_AFTER_ROTATION": True,
+    "UPDATE_LAST_LOGIN": True,
+    "ALGORITHM": "HS256",
+    "SIGNING_KEY": SECRET_KEY,
+    "AUTH_HEADER_TYPES": ("Bearer",),
+    "USER_ID_FIELD": "id",
+    "USER_ID_CLAIM": "user_id",
+    "TOKEN_OBTAIN_SERIALIZER": "apps.accounts.serializers.RoleTokenObtainPairSerializer",
+}
+
+# Name of the httpOnly cookie carrying the refresh token.
+REFRESH_COOKIE_NAME = "lynatel_refresh"
+REFRESH_COOKIE_SECURE = os.environ.get("REFRESH_COOKIE_SECURE", "1") == "1"
+REFRESH_COOKIE_SAMESITE = os.environ.get("REFRESH_COOKIE_SAMESITE", "Lax")
 
 SPECTACULAR_SETTINGS = {
     "TITLE": "Lynatel Palace API",
@@ -156,6 +203,16 @@ CORS_ALLOWED_ORIGINS = [
     for origin in os.environ.get("CORS_ALLOWED_ORIGINS", "http://localhost:3000").split(",")
     if origin
 ]
+
+# The admin console sends the refresh cookie cross-origin (Next on :3000, Django
+# on :8000). Requires an explicit origin allow-list — never combine with
+# CORS_ALLOW_ALL_ORIGINS, which the browser rejects alongside credentials anyway.
+#
+# The cookie itself is SameSite=Lax, which is sufficient because "site" ignores
+# the port: localhost:3000 and localhost:8000 are same-site, as are
+# www.lynatelpalace.com and api.lynatelpalace.com. Moving the API to an
+# unrelated domain would force SameSite=None; Secure.
+CORS_ALLOW_CREDENTIALS = True
 
 # ---------------------------------------------------------------------------
 # Email - contact, reservation and review notifications

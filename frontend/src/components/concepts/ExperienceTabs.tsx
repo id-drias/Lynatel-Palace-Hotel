@@ -3,6 +3,8 @@
 import { useId, useState } from 'react';
 import Image from 'next/image';
 
+import { Stagger, TiltCard } from '@/components/motion';
+
 export type ExperienceItem = {
   slug: string;
   name: string;
@@ -66,13 +68,14 @@ export function ExperienceTabs({ groups }: { groups: ExperienceGroup[] }) {
               className="lyn-panel"
               data-selected={selected ? '' : undefined}
             >
-              <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
-                {group.items.map((item, i) => (
-                  <article
-                    key={item.slug}
-                    className="lyn-exp group"
-                    style={{ '--i': i } as React.CSSProperties}
-                  >
+              {/* Keyed on the active tab so switching filters replays the
+                  cascade rather than swapping the cards in place. */}
+              <Stagger
+                key={active}
+                className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3"
+              >
+                {group.items.map((item) => (
+                  <TiltCard key={item.slug} className="lyn-exp lyn-glow-edge group" max={4}>
                     <div className="relative aspect-[4/3] overflow-hidden">
                       <Image
                         src={item.image}
@@ -93,9 +96,9 @@ export function ExperienceTabs({ groups }: { groups: ExperienceGroup[] }) {
                         {item.description}
                       </p>
                     </div>
-                  </article>
+                  </TiltCard>
                 ))}
-              </div>
+              </Stagger>
             </div>
           );
         })}

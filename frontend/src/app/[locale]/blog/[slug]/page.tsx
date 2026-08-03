@@ -5,6 +5,7 @@ import { getFormatter, getTranslations, setRequestLocale } from 'next-intl/serve
 
 import { ArticleBody } from '@/components/blog/ArticleBody';
 import { ArticleCard } from '@/components/blog/ArticleCard';
+import { AmbientField, Parallax, Reveal, Stagger, WordReveal } from '@/components/motion';
 import { Container } from '@/components/ui/Container';
 import { articles, getArticle } from '@/content/articles';
 import { img } from '@/content/hotel';
@@ -45,58 +46,70 @@ export default async function ArticlePage({
 
   return (
     <>
-      <section className="relative flex h-[65vh] min-h-96 items-end overflow-hidden">
-        <Image
-          src={img(article.cover)}
-          alt=""
-          fill
-          priority
-          sizes="100vw"
-          className="object-cover"
-        />
-        <div className="absolute inset-0 bg-ink-950/65" />
-        <div className="absolute inset-0 bg-gradient-to-t from-ink-950/90 to-transparent" />
+      {/* Not <PageBanner>: an article headline is content, not a page name, so
+          it keeps its own taller crop and its dateline. The treatment is
+          otherwise identical — parallax, ambient light, word-by-word title. */}
+      <section className="lyn-banner h-[65vh]">
+        <Parallax className="lyn-media-layer" distance={70}>
+          <Image
+            src={img(article.cover)}
+            alt=""
+            fill
+            priority
+            sizes="100vw"
+            className="object-cover"
+          />
+        </Parallax>
+        <span aria-hidden="true" className="lyn-banner-scrim" />
+        <AmbientField />
 
         <Container size="wide" className="relative z-10 pb-16">
-          <time
-            dateTime={article.publishedAt}
-            className="text-[0.625rem] uppercase tracking-[0.22em] text-gold-300"
-          >
-            {format.dateTime(new Date(article.publishedAt), {
-              day: 'numeric',
-              month: 'long',
-              year: 'numeric',
-            })}
-          </time>
-          <h1 className="mt-5 max-w-4xl font-display text-4xl leading-tight text-white sm:text-5xl lg:text-6xl">
-            {article.title[l]}
-          </h1>
+          <Reveal>
+            <time
+              dateTime={article.publishedAt}
+              className="text-[0.625rem] tracking-[0.22em] text-gold-300 uppercase"
+            >
+              {format.dateTime(new Date(article.publishedAt), {
+                day: 'numeric',
+                month: 'long',
+                year: 'numeric',
+              })}
+            </time>
+          </Reveal>
+
+          <WordReveal
+            text={article.title[l]}
+            delay={0.2}
+            className="mt-5 max-w-4xl font-display text-4xl leading-tight text-white sm:text-5xl lg:text-6xl"
+          />
         </Container>
       </section>
 
       <section className="bg-sand-50 py-[var(--spacing-section)]">
         <Container>
-          <Link
-            href="/blog"
-            className="text-[0.625rem] uppercase tracking-[0.22em] text-ink-400 transition-colors hover:text-gold-600"
-          >
-            &larr; {t('backToBlog')}
-          </Link>
+          <Reveal>
+            <Link
+              href="/blog"
+              className="text-[0.625rem] tracking-[0.22em] text-ink-400 uppercase transition-colors hover:text-gold-600"
+            >
+              &larr; {t('backToBlog')}
+            </Link>
+          </Reveal>
 
-          <div className="mt-12">
+          <Reveal className="mt-12" delay={0.1} blur>
             <ArticleBody body={article.body[l]} />
-          </div>
+          </Reveal>
         </Container>
       </section>
 
       {others.length > 0 ? (
         <section className="bg-sand-100 py-[var(--spacing-section)]">
           <Container size="wide">
-            <div className="grid gap-12 md:grid-cols-3">
+            <Stagger className="grid gap-12 md:grid-cols-3">
               {others.map((item) => (
                 <ArticleCard key={item.slug} article={item} />
               ))}
-            </div>
+            </Stagger>
           </Container>
         </section>
       ) : null}

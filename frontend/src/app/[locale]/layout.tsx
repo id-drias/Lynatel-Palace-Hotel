@@ -6,6 +6,7 @@ import { getTranslations, setRequestLocale } from 'next-intl/server';
 
 import { Footer } from '@/components/layout/Footer';
 import { Header } from '@/components/layout/Header';
+import { MotionStage } from '@/components/motion';
 import { hotel } from '@/content/hotel';
 import { getDirection, isLocale, locales, type Locale } from '@/lib/i18n/config';
 import '@/styles/globals.css';
@@ -93,12 +94,37 @@ export default async function LocaleLayout({ children, params }: Props) {
 
   return (
     <html lang={locale} dir={getDirection(locale)} className={fontsByLocale[locale]}>
+      <head>
+        {/* Framer Motion serialises its `initial` styles into the SSR markup, so
+            `opacity: 0` ships in the HTML. Without this a visitor with scripts
+            off — or a crawler that doesn't execute them — would be served a
+            blank header, a blank footer and a blank homepage. `noscript` styles
+            apply only when scripts are off, so animated visitors are untouched. */}
+        <noscript
+          dangerouslySetInnerHTML={{
+            /* Descendants too: a masked word or a staggered child is a motion
+               element in its own right, parked off-screen by a transform its
+               tagged ancestor knows nothing about. The curtain is hidden rather
+               than reset, because its resting transform *is* the covered state —
+               neutralising it would leave the photograph behind a gold panel. */
+            __html:
+              '<style>[data-motion],[data-motion] *{opacity:1!important;transform:none!important}' +
+              '.lyn-curtain-veil{display:none!important}</style>',
+          }}
+        />
+      </head>
       <body>
-        <NextIntlClientProvider>
-          <Header />
-          <main>{children}</main>
-          <Footer />
-        </NextIntlClientProvider>
+        {/* One MotionConfig for the whole document. `reducedMotion="user"` makes
+            Framer drop transform and layout animation for visitors who ask for
+            it, keeping only opacity — applied internally after hydration, so
+            the served markup is identical either way. */}
+        <MotionStage>
+          <NextIntlClientProvider>
+            <Header />
+            <main>{children}</main>
+            <Footer />
+          </NextIntlClientProvider>
+        </MotionStage>
       </body>
     </html>
   );

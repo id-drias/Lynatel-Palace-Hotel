@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 
 import { PageBanner } from '@/components/layout/PageBanner';
+import { Magnetic, Reveal, Stagger } from '@/components/motion';
 import { EventHallCard } from '@/components/services/EventHallCard';
 import { ServiceSection } from '@/components/services/ServiceSection';
 import { Button } from '@/components/ui/Button';
@@ -26,17 +27,15 @@ export default async function ServicesPage({ params }: { params: Promise<{ local
 
   return (
     <>
-      <PageBanner
-        eyebrow={t('eyebrow')}
-        title={t('title')}
-        image={services[0].images[0]}
-      />
+      <PageBanner eyebrow={t('eyebrow')} title={t('title')} image={services[0].images[0]} />
 
       <section className="bg-sand-50 pt-[var(--spacing-section)]">
         <Container>
-          <p className="font-display text-2xl leading-relaxed text-ink-800 sm:text-3xl">
-            {t('intro')}
-          </p>
+          <Reveal blur>
+            <p className="font-display text-2xl leading-relaxed text-ink-800 sm:text-3xl">
+              {t('intro')}
+            </p>
+          </Reveal>
         </Container>
       </section>
 
@@ -51,17 +50,23 @@ export default async function ServicesPage({ params }: { params: Promise<{ local
 
       <section className="bg-sand-100 py-[var(--spacing-section)]">
         <Container size="wide">
-          <h2 className="rule-gold font-display text-4xl text-ink-900">{t('halls')}</h2>
-          <div className="mt-14 grid gap-10 md:grid-cols-3">
+          <Reveal>
+            <h2 className="rule-gold font-display text-4xl text-ink-900">{t('halls')}</h2>
+          </Reveal>
+
+          <Stagger className="mt-14 grid gap-10 md:grid-cols-3">
             {eventHalls.map((hall) => (
               <EventHallCard key={hall.slug} hall={hall} />
             ))}
-          </div>
-          <div className="mt-16 text-center">
-            <Button href="/contact" variant="outline">
-              {tn('contact')}
-            </Button>
-          </div>
+          </Stagger>
+
+          <Reveal className="mt-16 text-center">
+            <Magnetic>
+              <Button href="/contact" variant="outline">
+                {tn('contact')}
+              </Button>
+            </Magnetic>
+          </Reveal>
         </Container>
       </section>
     </>

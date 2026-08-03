@@ -5,6 +5,7 @@ import { useLocale, useTranslations } from 'next-intl';
 
 import { GuestCounter } from './GuestCounter';
 import { RoomSelector } from './RoomSelector';
+import { Magnetic } from '@/components/motion';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import { Select } from '@/components/ui/Select';
@@ -169,9 +170,11 @@ export function ReservationForm() {
 
       {status === 'error' ? <p className="text-sm text-red-700">{t('error')}</p> : null}
 
-      <Button type="submit" disabled={status === 'sending' || nights === 0}>
-        {status === 'sending' ? t('sending') : t('submit')}
-      </Button>
+      <Magnetic>
+        <Button type="submit" disabled={status === 'sending' || nights === 0}>
+          {status === 'sending' ? t('sending') : t('submit')}
+        </Button>
+      </Magnetic>
     </form>
   );
 }

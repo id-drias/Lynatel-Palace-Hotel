@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 
+import { Magnetic } from '@/components/motion';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import { Textarea } from '@/components/ui/Textarea';
@@ -64,9 +65,11 @@ export function ContactForm() {
 
       {status === 'error' ? <p className="text-sm text-red-700">{t('error')}</p> : null}
 
-      <Button type="submit" disabled={status === 'sending'}>
-        {status === 'sending' ? t('sending') : t('send')}
-      </Button>
+      <Magnetic>
+        <Button type="submit" disabled={status === 'sending'}>
+          {status === 'sending' ? t('sending') : t('send')}
+        </Button>
+      </Magnetic>
     </form>
   );
 }

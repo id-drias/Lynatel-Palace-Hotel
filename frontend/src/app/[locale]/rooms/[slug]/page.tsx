@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 
+import { AmbientField, Magnetic, Reveal, Stagger } from '@/components/motion';
 import { RoomCard } from '@/components/rooms/RoomCard';
 import { RoomGallery } from '@/components/rooms/RoomGallery';
 import { RoomSpecs } from '@/components/rooms/RoomSpecs';
@@ -56,9 +57,14 @@ export default async function RoomDetailPage({
           </Link>
 
           <div className="mt-10 grid gap-14 lg:grid-cols-[1.4fr_1fr]">
-            <RoomGallery images={room.images} alt={room.name[l]} />
+            <Reveal>
+              <RoomGallery images={room.images} alt={room.name[l]} />
+            </Reveal>
 
-            <div className="lg:pt-4">
+            {/* This page has no banner, so the detail column carries the
+                entrance. It follows the gallery rather than leading it — the
+                photograph is what the visitor clicked through for. */}
+            <Reveal blur delay={0.14} className="lg:pt-4">
               <p className="eyebrow">{t('eyebrow')}</p>
               <h1 className="rule-gold mt-4 font-display text-4xl text-ink-900 sm:text-5xl">
                 {room.name[l]}
@@ -89,36 +95,43 @@ export default async function RoomDetailPage({
               </div>
 
               <div className="mt-10 flex flex-wrap items-center gap-6">
-                <Button href="/reservation">{t('book')}</Button>
+                <Magnetic>
+                  <Button href="/reservation">{t('book')}</Button>
+                </Magnetic>
                 <span className="text-sm text-ink-400">{tc('priceOnRequest')}</span>
               </div>
-            </div>
+            </Reveal>
           </div>
         </Container>
       </section>
 
       {room.videoUrl ? (
-        <section className="bg-ink-950 py-[var(--spacing-section)]">
-          <Container size="wide">
-            <p className="eyebrow text-center">{t('video')}</p>
-            <h2 className="rule-gold rule-gold-center mt-4 text-center font-display text-4xl text-sand-50">
-              {room.name[l]}
-            </h2>
-            <div className="mt-14">
+        <section className="relative overflow-hidden bg-ink-950 py-[var(--spacing-section)]">
+          <AmbientField className="lyn-ambient-warm" />
+          <Container size="wide" className="relative z-10">
+            <Reveal>
+              <p className="eyebrow text-center">{t('video')}</p>
+              <h2 className="rule-gold rule-gold-center mt-4 text-center font-display text-4xl text-sand-50">
+                {room.name[l]}
+              </h2>
+            </Reveal>
+            <Reveal className="mt-14" delay={0.1}>
               <RoomVideo videoUrl={room.videoUrl} title={room.name[l]} />
-            </div>
+            </Reveal>
           </Container>
         </section>
       ) : null}
 
       <section className="bg-sand-100 py-[var(--spacing-section)]">
         <Container size="wide">
-          <h2 className="rule-gold font-display text-3xl text-ink-900">{t('otherRooms')}</h2>
-          <div className="mt-14 grid gap-6 sm:grid-cols-3">
+          <Reveal>
+            <h2 className="rule-gold font-display text-3xl text-ink-900">{t('otherRooms')}</h2>
+          </Reveal>
+          <Stagger className="mt-14 grid gap-6 sm:grid-cols-3">
             {others.map((item) => (
               <RoomCard key={item.slug} room={item} />
             ))}
-          </div>
+          </Stagger>
         </Container>
       </section>
     </>

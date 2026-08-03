@@ -3,6 +3,7 @@ import { getTranslations, setRequestLocale } from 'next-intl/server';
 
 import { GalleryGrid } from '@/components/gallery/GalleryGrid';
 import { PageBanner } from '@/components/layout/PageBanner';
+import { AmbientField } from '@/components/motion';
 import { Container } from '@/components/ui/Container';
 import { galleryCategories } from '@/content/gallery';
 import { hotel } from '@/content/hotel';
@@ -34,8 +35,11 @@ export default async function GalleryPage({ params }: { params: Promise<{ locale
     <>
       <PageBanner eyebrow={t('eyebrow')} title={t('title')} image={hotel.media.heroBanner} />
 
-      <section className="bg-sand-50 py-[var(--spacing-section)]">
-        <Container size="wide">
+      <section className="relative overflow-hidden bg-sand-50 py-[var(--spacing-section)]">
+        <AmbientField className="lyn-ambient-soft" />
+        <Container size="wide" className="relative z-10">
+          {/* No Reveal wrapper here: GalleryGrid staggers its own tiles, and a
+              parent fading the whole grid in would run against that. */}
           <GalleryGrid groups={groups} allLabel={t('all')} />
         </Container>
       </section>

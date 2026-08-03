@@ -3,6 +3,7 @@ import { getTranslations, setRequestLocale } from 'next-intl/server';
 
 import { ArticleList } from '@/components/blog/ArticleList';
 import { PageBanner } from '@/components/layout/PageBanner';
+import { Reveal } from '@/components/motion';
 import { Container } from '@/components/ui/Container';
 import { articles } from '@/content/articles';
 import { hotel } from '@/content/hotel';
@@ -24,19 +25,27 @@ export default async function BlogPage({ params }: { params: Promise<{ locale: s
 
   return (
     <>
-      <PageBanner eyebrow={t('eyebrow')} title={t('title')} image={articles[0]?.cover ?? hotel.media.heroBanner} />
+      <PageBanner
+        eyebrow={t('eyebrow')}
+        title={t('title')}
+        image={articles[0]?.cover ?? hotel.media.heroBanner}
+      />
 
       <section className="bg-sand-50 py-[var(--spacing-section)]">
         <Container size="wide">
-          <p className="max-w-2xl font-display text-2xl leading-relaxed text-ink-800">
-            {t('intro')}
-          </p>
+          <Reveal blur>
+            <p className="max-w-2xl font-display text-2xl leading-relaxed text-ink-800">
+              {t('intro')}
+            </p>
+          </Reveal>
 
           <div className="mt-16">
             {articles.length > 0 ? (
               <ArticleList articles={articles} />
             ) : (
-              <p className="text-ink-400">{t('empty')}</p>
+              <Reveal>
+                <p className="text-ink-400">{t('empty')}</p>
+              </Reveal>
             )}
           </div>
         </Container>

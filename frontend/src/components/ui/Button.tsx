@@ -3,8 +3,12 @@ import { cn } from '@/lib/utils/cn';
 
 type Variant = 'primary' | 'outline' | 'ghost' | 'light';
 
+/* `lyn-sheen` adds the light sweep on hover and focus. It is a class rather
+   than a motion wrapper on purpose: this component is used on nearly every
+   page, and turning it into a client component to add a hover flourish would
+   ship a JS bundle to routes that are otherwise fully static. */
 const base =
-  'inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 px-8 py-3.5 text-[0.6875rem] font-normal uppercase tracking-[0.22em] transition-all duration-500 disabled:cursor-not-allowed disabled:opacity-50';
+  'lyn-sheen inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 px-8 py-3.5 text-[0.6875rem] font-normal uppercase tracking-[0.22em] transition-all duration-500 disabled:cursor-not-allowed disabled:opacity-50';
 
 /* Gold text sits at 11px here, so it takes gold-700 (5.07:1) rather than
    gold-600 (3.57:1); gold-600 stays as the lighter hover partner. */

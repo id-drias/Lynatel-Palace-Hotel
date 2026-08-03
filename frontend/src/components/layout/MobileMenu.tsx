@@ -1,13 +1,29 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import { motion, type Variants } from 'framer-motion';
 import { useTranslations } from 'next-intl';
 
 import { LanguageSwitcher } from './LanguageSwitcher';
 import { SocialLinks } from './SocialLinks';
+import { EASE_LUXE } from '@/components/motion';
 import { Link, usePathname } from '@/lib/i18n/navigation';
 import { mainNav } from '@/lib/constants/navigation';
 import { cn } from '@/lib/utils/cn';
+
+/* Opening deals the rows out top to bottom; closing reverses the order and runs
+   at roughly half the duration. Exits should always be faster than entrances —
+   on the way in the visitor is being shown something, on the way out they have
+   already decided and are waiting. */
+const panelVariants: Variants = {
+  hidden: { transition: { staggerChildren: 0.04, staggerDirection: -1 } },
+  shown: { transition: { staggerChildren: 0.06, delayChildren: 0.12 } },
+};
+
+const rowVariants: Variants = {
+  hidden: { opacity: 0, y: 14, transition: { duration: 0.35, ease: EASE_LUXE } },
+  shown: { opacity: 1, y: 0, transition: { duration: 0.75, ease: EASE_LUXE } },
+};
 
 export function MobileMenu({ tone = 'dark' }: { tone?: 'dark' | 'light' }) {
   const t = useTranslations('nav');
@@ -88,6 +104,12 @@ export function MobileMenu({ tone = 'dark' }: { tone?: 'dark' | 'light' }) {
         />
       </button>
 
+      {/* This panel is `position: fixed`, which resolves against the nearest
+          ancestor carrying a transform, filter or perspective — not against the
+          viewport. So <MobileMenu> must never be nested inside an animated
+          wrapper: doing so silently collapses the full-screen overlay to the
+          size of that wrapper. <Header> keeps it out of every motion element
+          for exactly this reason; see the note there before moving it. */}
       <div
         id="mobile-menu"
         ref={panelRef}
@@ -102,8 +124,17 @@ export function MobileMenu({ tone = 'dark' }: { tone?: 'dark' | 'light' }) {
         aria-modal="true"
         aria-labelledby="mobile-menu-title"
       >
-        <div className="flex h-full flex-col px-8 py-8">
-          <div className="flex items-center justify-between">
+        {/* The panel is never unmounted — `inert` is what removes it from the
+            tab order, and an AnimatePresence exit would take the whole thing
+            out of the DOM and lose that guarantee. So the cascade is driven by
+            `animate` on a permanent tree instead. */}
+        <motion.div
+          className="flex h-full flex-col px-8 py-8"
+          variants={panelVariants}
+          initial={false}
+          animate={open ? 'shown' : 'hidden'}
+        >
+          <motion.div variants={rowVariants} className="flex items-center justify-between">
             <span
               id="mobile-menu-title"
               className="font-display keep-tracking text-xl tracking-[0.18em] text-white"
@@ -118,25 +149,31 @@ export function MobileMenu({ tone = 'dark' }: { tone?: 'dark' | 'light' }) {
             >
               &times;
             </button>
-          </div>
+          </motion.div>
 
           <nav className="mt-16 flex flex-col gap-7">
             {mainNav.map((item) => (
-              <Link
-                key={item.key}
-                href={item.href}
-                className="font-display text-3xl text-sand-100 transition-colors duration-500 hover:text-gold-400"
-              >
-                {t(item.key)}
-              </Link>
+              // Only opacity and y — nothing here scales, so the 44px touch
+              // targets stay 44px at every frame of the cascade.
+              <motion.div key={item.key} variants={rowVariants}>
+                <Link
+                  href={item.href}
+                  className="font-display text-3xl text-sand-100 transition-colors duration-500 hover:text-gold-400"
+                >
+                  {t(item.key)}
+                </Link>
+              </motion.div>
             ))}
           </nav>
 
-          <div className="mt-auto flex items-center justify-between border-t border-white/10 pt-8">
+          <motion.div
+            variants={rowVariants}
+            className="mt-auto flex items-center justify-between border-t border-white/10 pt-8"
+          >
             <LanguageSwitcher tone="light" />
             <SocialLinks tone="light" />
-          </div>
-        </div>
+          </motion.div>
+        </motion.div>
       </div>
     </>
   );

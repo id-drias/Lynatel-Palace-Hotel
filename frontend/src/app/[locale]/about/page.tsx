@@ -3,6 +3,7 @@ import Image from 'next/image';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 
 import { PageBanner } from '@/components/layout/PageBanner';
+import { AmbientField, CurtainImage, Reveal, Stagger, StaggerItem } from '@/components/motion';
 import { LocationMap } from '@/components/sections/LocationMap';
 import { Container } from '@/components/ui/Container';
 import { hotel, img } from '@/content/hotel';
@@ -36,26 +37,36 @@ export default async function AboutPage({ params }: { params: Promise<{ locale: 
 
       <section className="bg-sand-50 py-[var(--spacing-section)]">
         <Container>
-          <p className="font-display text-2xl leading-relaxed text-ink-800 sm:text-3xl">
-            {hotel.about[l]}
-          </p>
-          <p className="mt-8 leading-relaxed text-ink-500">{hotel.aboutWellness[l]}</p>
+          <Reveal blur>
+            <p className="font-display text-2xl leading-relaxed text-ink-800 sm:text-3xl">
+              {hotel.about[l]}
+            </p>
+            <p className="mt-8 leading-relaxed text-ink-500">{hotel.aboutWellness[l]}</p>
+          </Reveal>
         </Container>
       </section>
 
-      <section className="bg-sand-100 py-[var(--spacing-section)]">
-        <Container size="wide">
-          <p className="eyebrow text-center">{t('figuresEyebrow')}</p>
-          <dl className="mt-12 grid gap-10 sm:grid-cols-2 lg:grid-cols-4">
+      <section className="relative overflow-hidden bg-sand-100 py-[var(--spacing-section)]">
+        <AmbientField className="lyn-ambient-soft" />
+        <Container size="wide" className="relative z-10">
+          <Reveal>
+            <p className="eyebrow rule-gold rule-gold-center text-center">{t('figuresEyebrow')}</p>
+          </Reveal>
+          <Stagger as="div" className="mt-12 grid gap-10 sm:grid-cols-2 lg:grid-cols-4">
             {hotel.stats.map((stat) => (
-              <div key={stat.value} className="border-t border-ink-800/10 pt-6 text-center">
-                <dt className="font-display text-4xl text-gold-600">{stat.value}</dt>
-                <dd className="mt-2 text-[0.6875rem] uppercase tracking-[0.18em] text-ink-400">
-                  {stat.label[l]}
-                </dd>
-              </div>
+              // A <dl> cannot take an arbitrary element between it and its
+              // pairs, so the stagger sits on a plain grid of small lists —
+              // each figure keeps its own term/description association.
+              <StaggerItem key={stat.value}>
+                <dl className="border-t border-ink-800/10 pt-6 text-center">
+                  <dt className="font-display text-4xl text-gold-600">{stat.value}</dt>
+                  <dd className="mt-2 text-[0.6875rem] tracking-[0.18em] text-ink-400 uppercase">
+                    {stat.label[l]}
+                  </dd>
+                </dl>
+              </StaggerItem>
             ))}
-          </dl>
+          </Stagger>
         </Container>
       </section>
 
@@ -69,21 +80,23 @@ export default async function AboutPage({ params }: { params: Promise<{ locale: 
                   index % 2 === 1 ? 'lg:[&>figure]:order-2' : ''
                 }`}
               >
-                <figure className="relative aspect-4/3 overflow-hidden">
-                  <Image
-                    src={img(chapter.image)}
-                    alt=""
-                    fill
-                    sizes="(min-width: 1024px) 45vw, 100vw"
-                    className="object-cover"
-                  />
+                <figure className="m-0">
+                  <CurtainImage className="aspect-4/3">
+                    <Image
+                      src={img(chapter.image)}
+                      alt=""
+                      fill
+                      sizes="(min-width: 1024px) 45vw, 100vw"
+                      className="object-cover"
+                    />
+                  </CurtainImage>
                 </figure>
-                <div>
+                <Reveal blur delay={0.12}>
                   <h2 className="rule-gold font-display text-3xl text-ink-900 sm:text-4xl">
                     {chapter.title}
                   </h2>
                   <p className="mt-8 leading-relaxed text-ink-500">{chapter.body}</p>
-                </div>
+                </Reveal>
               </div>
             ))}
           </div>

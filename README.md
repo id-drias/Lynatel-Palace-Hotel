@@ -242,6 +242,71 @@ The suite starts a dev server itself, or reuses one already on port 3000.
 
 ---
 
+## Deployment
+
+The two halves of the stack deploy to two different places, because Netlify runs
+JavaScript and Go serverless functions — there is no Python runtime for a WSGI app,
+no managed Postgres, and no persistent disk for uploaded media.
+
+| | Host | Why |
+|---|---|---|
+| `frontend/` | Netlify | SSR, middleware and ISR run on the Next.js runtime |
+| `backend/` | Render / Railway / Fly | needs Python, Postgres and a media volume |
+
+### Frontend — Netlify
+
+`netlify.toml` at the repository root builds `frontend/` and loads
+`@netlify/plugin-nextjs`. The plugin is what makes the App Router work: without it
+the deploy is a static shell that 404s on `/fr`, `/ar` and every dynamic route,
+because the `next-intl` locale middleware never runs.
+
+Project: [lynatel-palace-hotel](https://app.netlify.com/projects/lynatel-palace-hotel) ·
+Live at <https://lynatel-palace-hotel.netlify.app>
+
+Deploys are triggered manually from a working copy:
+
+```bash
+npx netlify deploy --build --prod
+```
+
+To deploy on every push instead, link the GitHub repository under
+*Project configuration > Build & deploy > Continuous deployment*. The build settings
+already live in `netlify.toml`, so nothing needs to be re-entered in the UI.
+
+### Environment variables
+
+Set on the Netlify project, not in the repository — `frontend/.env` is gitignored
+and never uploaded.
+
+| Variable | Value | Needed for |
+|---|---|---|
+| `NEXT_PUBLIC_SITE_URL` | the deployed origin | `sitemap.xml`, `robots.txt`, canonical URLs, Open Graph |
+| `NEXT_PUBLIC_API_BASE_URL` | `https://<api-host>/api/v1` | browser calls: reservation form, contact form, `/admin` |
+| `API_BASE_URL` | `https://<api-host>/api/v1` | server-side fetches |
+| `REVALIDATE_SECRET` | shared secret | the `/api/revalidate` webhook the Django admin calls |
+
+Only `NEXT_PUBLIC_SITE_URL` is set today. Until the API is deployed and the other
+three point at it, the site serves every page from `src/content/` as normal, and the
+two forms plus the admin console fail on submit — they are the only things that talk
+to Django at runtime.
+
+**The `NEXT_PUBLIC_API_BASE_URL` host must share a site with the frontend** for the
+admin console to hold a session: its refresh cookie is `SameSite=Lax`, so a
+cross-site fetch drops it silently and the session dies at the first token refresh.
+A subdomain of the frontend's domain (`api.lynatelpalace.com` alongside
+`www.lynatelpalace.com`) satisfies this; a `*.onrender.com` host calling a
+`*.netlify.app` frontend does not.
+
+### Backend — not yet deployed
+
+`backend/Dockerfile` and `config/settings/prod.py` (HSTS, secure cookies, SMTP,
+whitenoise) are ready. Deploying it needs a Postgres instance, `DJANGO_SETTINGS_MODULE`
+pointed at `config.settings.prod`, `ALLOWED_HOSTS` and `CORS_ALLOWED_ORIGINS` widened
+to the frontend origin, and object storage for `media/` — a container filesystem is
+ephemeral, so guest-uploaded images vanish on redeploy.
+
+---
+
 ## Status
 
 Scaffolding only. Models, settings, routing, the API client and the i18n setup are written;

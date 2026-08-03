@@ -2,10 +2,23 @@
 
 import os
 
+from django.core.exceptions import ImproperlyConfigured
+
 from .base import *  # noqa: F403
+from .base import SECRET_KEY
 
 DEBUG = False
 ALLOWED_HOSTS = [h for h in os.environ.get("DJANGO_ALLOWED_HOSTS", "").split(",") if h]
+
+# The JWT signing key is SECRET_KEY. HS256 with a short key is brute-forceable
+# offline from any token the server ever issued, which would let an attacker
+# mint an `"role": "admin"` token at will. RFC 7518 §3.2 puts the floor at 32
+# bytes; fail at boot rather than ship a forgeable console.
+if SECRET_KEY.startswith("insecure-") or len(SECRET_KEY) < 50:
+    raise ImproperlyConfigured(
+        "DJANGO_SECRET_KEY must be a unique random string of at least 50 characters "
+        "in production — it signs the JWTs that authorise the admin console."
+    )
 
 SECURE_SSL_REDIRECT = True
 SECURE_HSTS_SECONDS = 31536000
